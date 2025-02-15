@@ -1,5 +1,3 @@
-## AWS GuardDuty
-
 Continuous monitoring of AWS accounts and workloads. Analyses continuous streams of meta data from:
 
 - VPC Flow log
