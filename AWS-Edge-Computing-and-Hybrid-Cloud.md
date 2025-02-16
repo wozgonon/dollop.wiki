@@ -24,7 +24,7 @@ locations very local to customers.   For instance there is very little point ser
 
 run code across AWS locations globally without provisioning or managing servers, responding to end users at the lowest network latency. 
 
-## AWS Cloudfront CDN}
+## AWS Cloudfront CDN
 
 Cloudfront - content delivery network
 
@@ -35,7 +35,7 @@ Cloudfront - content delivery network
 - Origin: Load Balancer (ALB?), S3 Bucket, Web server (on EC2 instance or on premises?)
 
 
-## AWS Storage Gateway}
+## AWS Storage Gateway
 
 
 - Tape Gateway
@@ -44,23 +44,39 @@ Cloudfront - content delivery network
 - Cached volumes - iSCSI, caches most frequently accesses data, 32 TiB, iSCSI
 
 
-## AWS Direct Connect}
+## AWS Direct Connect
 
 
-- 
-1 Gbps and 10 Gbps
+- 1 Gbps and 10 Gbps
 - Dedicated lines from on-premises
 - BGP
 - Virtual Interface - - access on EC2 Instance in one VPC using private IP
 - Multiple Virtual Interfaces (in different VPCs) can share one direct connec connection
 - Bidirectional Forwarding Detection (BFD) - enable for fast detection and failover
 
+- uses 802.1Q VLANs to connect to Amazon VPC using private IP addresses
+
+### Q-in-Q tunneling
+
+In Q-in-Q tunneling, as a packet travels from a customer VLAN (C-VLAN) to a service provider's VLAN, a customer-specific 802.1Q tag is added to the packet. 
+
+The additional tag is used to segregate traffic into service-provider-defined service VLANs (S-VLANs). 
+
+The original customer 802.1Q tag of the packet remains and is transmitted transparently, passing through the service provider's network. 
+
+As the packet leaves the S-VLAN in the downstream direction, the extra 802.1Q tag is removed.
+
+Using Q-in-Q tunneling, providers can segregate or bundle customer traffic into fewer VLANs or different VLANs by adding another layer of 802.1Q tag
+
+Metroplitan Area LANS
 
 ## Network to Amazon VPC Connectivity
 
 
 - AWS Virtual Private Gateway (VPG) 
 - Hardware VPN - use existing customer hardware over existing internet connections.  Static routes or BGP peering and routing policies.  Must be able to terminate IPsec and BGP.
+
+
 
 - Customer Gateway
 - Customer Gateway Device
