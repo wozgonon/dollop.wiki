@@ -1,6 +1,35 @@
 
-Supports blue/green deployments
+Contrary to the famous directive that premature optimization is the root of all evil,
+I find for CI/CD one should start with optimization because they get slow very quickly indeed.
 
+The slower the pipeline the slower the whole development process.  One can spend most of ones working day just waiting.
+
+- One pipeline I had was 45 minutes long but had singleton resources and so only one dev could run it at a time.
+- The worst was a 12 hour pipeline to build an AMI which meant each simple round of debugging and testing could take weeks.
+
+I tend to put as much of the pipeline as possible into a Dockerfile, especially installation of packages.  This way I can test on my laptop, no time is wasted installing packages and the pipeline won't break because it a package manager or other server is not available.
+
+### Infrastructure as code
+
+- Customize application using JSON/YAML
+- server configuration as code
+- How servers  configured, managed, deployed
+- Supports blue/green deployments
+
+
+## Git Repo and CI/CD
+
+AWS provides CodeCommit for Git Repos while CodeBuild, CodeDeploy and CodePipeline provide CI/CD.
+If one has github, gitlab, bitbucket, jenkins etc then there is little value.
+
+## OpsWorks
+
+-  Chef
+-  Puppet
+
+OpsWork Stack configure life cycle event - on all instances whenever a any single instance goes on or off line.
+
+## Cloudformation
 
 -  Templates: JSON/YAML
 -  Stack
@@ -10,13 +39,9 @@ Supports blue/green deployments
 
 - direct update
 - create and execute change stes
-
 - Allow in place upgrade of applications without replacing instances
-
--
- A stack instance refers to a stack in a specific account and region
-
--Customize application using JSON/YAML
+- A stack instance refers to a stack in a specific account and region
+- Customize application using JSON/YAML
 
 
 
@@ -98,7 +123,7 @@ aws cloudformation describe-stacks --stack-name myteststack
 ```
 
 
-### Change set}
+### Change set
 
 ```
 aws cloudformation create-change-set \
@@ -120,7 +145,7 @@ aws cloudformation execute-change-set \
 ```
 
 
-### Package}
+### Package
 
 Packages the local artifacts (local paths) that your AWS CloudFormation template references. 
 uploads local artifacts to an S3 bucket:  source code for an AWS Lambda function or a Swagger file for an AWS API Gateway REST API
@@ -131,7 +156,7 @@ aws cloudformation package --template-file /path_to_template/template.json --s3-
 ```
 
 
-## AWS Serverless Application Model (AWS SAM)}
+## AWS Serverless Application Model (AWS SAM)
 
 
 ```
