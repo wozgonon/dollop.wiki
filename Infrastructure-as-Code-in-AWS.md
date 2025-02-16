@@ -29,6 +29,14 @@ This is often in the form of a JSON/YAML file as used by terraform, AWS CloudFor
 - Supports blue/green deployments
 
 
+### Boto
+
+Boto (boto3) AWS SDK for Python
+Waiter - for short wait while launching instances or creating other AWS resources
+The CDK sits on top of Boto.
+
+
+
 ## Git Repo and CI/CD
 
 AWS provides CodeCommit for Git Repos while CodeBuild, CodeDeploy and CodePipeline provide CI/CD.
