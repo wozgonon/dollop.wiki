@@ -345,4 +345,353 @@ Software VPN solution:
 - VPN connection over the internet between an VPG in one VPC to and IGW in the other
 
 
+## EC2 Instances
+
+
+## EC2 Instance - Compute}
+
+Scope of an EC2 Instance is a subnet (if one ENI) or AZ
+Default limit of 20 EC2 instances in each region
+
+```
+curl get http://169.254.169.254/latest/meta-data
+```
+
+
+- userData - to run custom script on start up
+- instance profile
+
+
+- AMI - Amazon Machine Image - can work for all instance types OS Linux, Windows etc.   
+
+- Instance Type
+
+- System status check - underlying hardware failure - Cloudwatch alarm - recover action (Recovered instance is identical, same instance ID, private IP, EIP, all meta-data)
+- Instance status check
+
+
+### Resizing an instance}
+
+ If the root device for your instance is an instance store volume, migrate your application to a new instance with new instance type 
+
+
+If the root device is EBS volume
+To resize an instance, which means to change the instance type:
+stop the instance and restart with required instance size (instance type?.
+
+Releases any public IPv4 address so a new public IPv4 address. 
+retains private IPv4 addresses, any Elastic IP addresses, and any IPv6 addresses.
+
+May be issues is in an autoscaling group or placement group
+
+resized instance usually has same number of instance store volumes as original instance. 
+
+With instance types that support NVMe instance store volumes (which are available by default), the resized instance might have additional instance store volumes, depending on the AMI.
+
+Can resize only if current instance type and the new instance type are compatible:
+Virtualization type
+AMIs with the same processor architectur
+Newer instance types must be launched in a VPC
+Instance types that support enhanced networking require the necessary drivers installed
+
+NVMe: EBS volumes are exposed as NVMe block devices on Nitro-based instances. If you resize an instance from an instance type that does not support NVMe to an instance type that supports NVMe, you must first install the NVMe drivers on your instance
+
+
+can change the instance type, user data, and EBS-optimization attributes of a stopped instance
+
+can't use the AWS Management Console to modify the DeleteOnTermination, kernel, or RAM disk attributes.
+
+### EC2 Instance Lifecycle}
+
+
+
+```
+launch -> pending -> running
+ running -<> reboot 
+ running -> stopping -> stopped -> (pending, terminated)
+ running ->  shutting-down -> terminated
+```
+
+Running state:
+
+-
+Only billed during running state (reserved instance will be billed),
+-
+billed per second with one minute minimum
+
+
+Impact of terminating an EC2 instance:
+
+-
+Instance store volume will be lost.
+-
+By default (unless explicity disabled) EBS backed volume with be deleted.
+- EIP is disassociated from instance
+
+
+Impact of stop/start an EC2 instance:
+
+-
+Mostly move the instance to a new host computer, may stay on the same host computer if there are no problems with it.
+-
+Instance store backed instances can only be Running or Deleted, they cannot be stopped.
+EBS-backed instances -
+those launched with EBS-based AMI where the root device data is stored on an attached EBS volume as an EBS boot partition.
+-
+Operating system shutdown commands always terminate an instance store-backed instance.
+-
+New Public IP (to avoid this attach a EIP)
+-
+virtual machine that was provisioned will be permanently taken away
+-
+No longer billed for instance usage
+-
+ attached bootable EBS volume will not be deleted
+-
+Same AWS-id 
+-
+Retains its private IPv4 address, so an EIP address associated with the private IPv4 address or ENI is still associated with your instance. 
+-
+Retains any IPv6 address.
+-
+New DNS name?
+-
+EBS backed instances start faster than instance store backed instances
+So theoretically a restarting a stopped instance should be fast.
+- 
+Instance store data is erased
+- 
+RAM is erased
+
+
+
+Hibernate (like save to disk): stopped to stopping to pending states- charged during stopping
+
+
+TODO
+
+Impact of rebooting an instance:
+
+-
+Reboot does not impact billing which starts when on instantiating an image and stops on termination.
+-
+An instance reboot is equivalent to an operating system reboot.
+-
+Mostly,  a few minutes to reboot an instance.
+-
+Remains on the same physical host, so keeps its public DNS name (IPv4), private IPv4 address, IPv6 address (if applicable)
+-
+Loses any public IP address (to avoid this attach a EIP)
+-
+any data on its instance store volumes (hard disk looks the same)
+-
+Use Amazon EC2 to reboot rather than OS reboot command, performs a hard reboot if the instance does not cleanly shut down within four minutes.
+```
+aws ec2 reboot-instances --instance-ids i-abcdefg1234567890
+```
+
+
+Rebooting an instance doesn't start a new instance billing hour, unlike stopping and restarting your instance.
+
+
+
+### Instance profile}
+
+IAM Role
+
+### User data}
+
+script
+
+
+## Instance type}
+
+Instance types names: a {\em letter}, a {\em generation number} and a {\em size}.
+
+ The letter indicates what the instance is suited for:
+
+-[C] Compute-optimized instances
+-[D] High disk throughput
+-[G] Graphics-intensive applications, GPUs
+-[I] High storage instances, low latency, very high random I/O performance, high sequential read throughput and provide high IOPS
+-[M] General purpose, fixed performance
+-[P] General-purpose, GPU compute applications
+-[R] Memory-intensive applications
+-[T] General purpose, burstable performance
+-[X] Large-scale, enterprise-class, in-memory applications and high-performance databases
+- [Burstable] baseline level of CPU performance with the ability to burst above for applications that don’t use the full CPU often, but occasionally need a burst of performance. 
+
+
+Each size has twice the vCPUs and RAM of the size before it, though not all instance types have the full range of sizes.
+
+```
+c4.large has 2 vCPU and 3.75 GB of RAM
+c4.xlarge has 4 vCPU and 7.5 GB of RAM
+c4.2xlarge has 8 vCPU and 15 GB of RAM
+```
+
+
+-[nano]
+-[micro]
+-[small]
+-[medium]
+-[large]
+-[xlarge]
+-[\#xlarge (where \# is a number)]
+
+
+## Instance storage}
+
+
+- Ephemeral
+- Typically faster than EBS
+- No automatic backup
+- Good for scratch
+
+
+## Hypervisors}
+
+AWS has no visibility above the hypervisor.
+So for instance there is no memory utilization metric as hypervisor cannot monitor memory usage since this is managed by the host OS.
+
+
+
+- Paravirtual (PV) Virtualization
+- Hardware Virtual Machine (HVM) Virtualization - can take advantage of hardware extensions on the underlying host system.  supported by all current instance types.
+-
+ Nitro hypervisor - lightweight that manages memory and CPU allocation and indistinguishable from bare metal for most workloads.
+
+
+
+VMWare?
+
+## Nitro}
+
+Hardware and software that eliminate virtualization overhead
+
+
+-
+ Nitro hypervisor - lightweight that manages memory and CPU allocation and indistinguishable from bare metal for most workloads.
+-
+Nitro card Local NVMe storage volumes, Networking hardware support, Management, Monitoring, Security
+-
+Nitro security chip, integrated into the motherboard
+
+
+
+## Elastic Block Storage (EBS) Storage}
+
+Scope of an EBS volume is an AZ.
+
+
+- Replicated within AZ
+
+
+
+- SSD  io1 - ..50 IOPS per GB, Provisioned IOPS
+- SSD  gp2 - 3 IOPS per GB
+- HDD 
+
+
+RAID 0 - sum of volumes and bandwidth/IOPS
+
+Charged for
+
+- Volume
+- Snapshots - no empty blocks for snapshots smaller than volumes
+- Outbound data transfer - tiered charges
+- Inbound data transfer - free
+
+
+To share across accounts: KMS-CMK and give other accouts access to custom CMK
+
+
+Metric:
+FreeStorageSpace
+
+ReadLag:  Amount of time a Read Replica DB instances lags behind its source database
+
+Automated backup created during backup window of DB Instance - backup retention period up to 35 days.
+Can recover DB any time during backup retention period.
+
+### Amazon Data Lifecycle Manager (DLM) for EBS Snapshots}
+
+Automated back for EBS volumes to EBS Snapshots on S3.
+
+Snapshot lifecycle policy - based on tags, define backup and retention schedules - no need to write custom scripts.
+
+
+- 
+Protect data by enforcing a regular backup schedule.
+- 
+Retain backups for auditors or compliance.
+- 
+Delete old backups.
+
+
+
+- 
+Snapshots - primary means to back up data from EBS volumes - saves space by storing deltas.
+- 
+Target Resource Tags
+- 
+Snapshot Tags - these tags are applied by DLM to snapshots: aws:dlm:lifecycle-policy-id, aws:dlm:lifecycle-schedule-name
+- 
+Lifecycle Policies:
+
+- 
+Resource type - VOLUME (for one EBS volume) or INSTANCE (for all volumes of an EC2 instance, a multi-volume snapshots).
+- 
+Target tags - associated with an EBS volume or an EC2 instance
+- 
+Retention - either the total count or age of snapshots.
+
+- 
+Schedule name–A name for the schedule.
+
+- 
+Run policy every n Hours–The number of hours between policy runs. The supported values are 2, 3, 4, 6, 8, 12, and 24.
+
+- 
+Starting at hh:mm UTC–The time at which the policy runs are scheduled to start. The first policy run starts within an hour after the scheduled time.
+
+- 
+Activation status - enable or not.  If disabled old snapshots are not removed even if retention period set
+
+-
+first snapshot is created by a policy within one hour after the specified start time.
+
+
+100 lifecycle policies per Region, 45 tags per resource or one schedule per lifecycle policy.
+
+
+
+
+```
+aws dlm create-default-role
+```
+
+###  Amazon EBS Elastic Volumes}
+
+increase / change the volume size or adjust the performance of your EBS volumes. 
+If instance supports Elastic Volumes works without detaching the volume or restarting the instance. 
+
+### Fast snapshot restore}
+
+When you enable fast snapshot restore for a snapshot, it takes 60 minutes per TiB to optimize the snapshot
+
+
+
+### Input Ouput Operations per Second (IOPS)}
+
+
+
+
+
+- For new volumes no pre-warming is required (max performance available immediately)
+- For volumes restored from snapshot - blocks must be pulled from S3 so initialization is required for max performance
+- Transfer Acceleration -
+- Snapshots occur asynchronously
+- Point-in-time snapshot created immediately but status of snapshot pending until completion (hours for initial snapshots or with lots of changes)
+- application consistent snapshot - flush caches to disk and stop all I/O
 
