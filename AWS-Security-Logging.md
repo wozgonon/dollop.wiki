@@ -1,3 +1,9 @@
+AWS provides a number of Security Tools that produce logs for monitoring by a SIEM.
+AWS tools are rather black box, one just enables them and the names and APIs have been stable for years (compare with Microsoft 365/Azure Security Tools).
+
+
+## AWS GuardDuty
+
 Continuous monitoring of AWS accounts and workloads. Analyses continuous streams of meta data from:
 
 - VPC Flow log
@@ -42,5 +48,41 @@ Security findings delivered to Console and to AWS CloudWatch Events in JSON, ret
 - Trojan Finding Types
 - Unauthorized Finding Types
 
+
+
+## AWS Config
+
+Tracks how AWS Resources are configured at a given point in time.
+
+- Configuration Snapshot (POT) -> Audit Report for Auditors
+
+
+Resource configuration
+
+- To see the impact of changes
+- Configuration at a Point in Time (POT)
+- EBS Volume - Create TS, Attached TS, Detached TS ...
+- Users - permissions TS ...
+
+
+Configuration Recorder
+
+Does not record the Principal who made changes just a configuration item with timestamp.
+
+Configuration item
+
+- Point in Time (POT) timestamp
+- Resource type
+- ARN
+- Time of Creation (TOC) timestamp
+- Cannot be manually deleted can keep from 30 days to 7 years, the defaul is 7 years)
+
+
+## AWS Trusted Advisor
+
+
+- security groups for unrestricted port access 0.0.0.0/0
+- root account for MFA enabled
+- Service limits - Usage more than 80\% of service limit
 
 
