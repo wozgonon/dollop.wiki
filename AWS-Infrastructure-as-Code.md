@@ -1,3 +1,11 @@
+AWS provides CodeCommit for Git Repos while CodeBuild, CodeDeploy and CodePipeline provide CI/CD.
+If one has github, gitlab, bitbucket, jenkins etc then there is little value.
+
+OpsWorks provides Chef and Puppet.
+Cloudformation, CDK and SDK all allow one to build cloud infrastructure using code.
+
+
+### Performance
 
 Contrary to the famous directive that premature optimization is the root of all evil,
 I find for CI/CD one should start with optimization because they get slow very quickly indeed.
@@ -11,7 +19,11 @@ I tend to put as much of the pipeline as possible into a Dockerfile, especially 
 
 ### Infrastructure as code
 
-- Customize application using JSON/YAML
+Rather than physically configuring servers and networks one can write a program
+to put together virtual servers, networks and other resources.  Such a program is referred to as Infrastructure as code (IaC).
+
+This is often in the form of a JSON/YAML file as used by terraform, AWS CloudFormation or Azure ARM Templates/bicep.  Such files can be inflexible because they are not full programming languages.  AWS CDK provides IaC with Python.  Indeed, a script that creates infrastructure using the AWS CLI or a program that does it with the SDK is also IaC.
+
 - server configuration as code
 - How servers  configured, managed, deployed
 - Supports blue/green deployments
