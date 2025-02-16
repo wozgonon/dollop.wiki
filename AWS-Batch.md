@@ -1,7 +1,7 @@
 This is a nice service for certain applications. 
 It can be a pain to create and remove a machine you only need for a short time
 It manages your EC2 instances for you and avoids the risk of paying for machine time you no longer need.
-   A suitable use case might be password cracking for red teams.
+   A suitable use cases might be long running calculations or password cracking for red teams.
 
 
 ## AWS Batch
