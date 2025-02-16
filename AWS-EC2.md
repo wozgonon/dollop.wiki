@@ -370,6 +370,21 @@ curl get http://169.254.169.254/latest/meta-data
 - Instance status check
 
 
+### Amazon Machine Images (AMI)
+
+
+CopyImage API to copy AMI across regions.   AMI ID will change when copied to another region.
+
+
+Defaults User names for AMI
+for ssh
+
+Amazon Linux	ec2-user	
+Ubuntu	ubuntu
+RHEL 6.4 and later	ec2-user
+Debian	admin
+
+
 ### Resizing an instance}
 
  If the root device for your instance is an instance store volume, migrate your application to a new instance with new instance type 
