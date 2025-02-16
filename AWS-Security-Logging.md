@@ -13,7 +13,7 @@ Continuous monitoring of AWS accounts and workloads. Analyses continuous streams
 
 Amazon GuardDuty threat intelligence is made up of IP addresses and domains known to be used by attackers supplied by AWS and third parties, cannot provide custom rules.
 
-## Detects threats
+### Detects threats
 
 - Reconnaissance 
 - Instance compromise 
@@ -31,7 +31,7 @@ Instance compromise might include:
 - data exfiltration using DNS.
 
 
-## Finding types
+### Finding types
 
 Security findings delivered to Console and to AWS CloudWatch Events in JSON, retained for 90 days.
 
@@ -65,7 +65,7 @@ Resource configuration
 - Users - permissions TS ...
 
 
-Configuration Recorder
+### Configuration Recorder
 
 Does not record the Principal who made changes just a configuration item with timestamp.
 
@@ -78,11 +78,44 @@ Configuration item
 - Cannot be manually deleted can keep from 30 days to 7 years, the defaul is 7 years)
 
 
+## AWS Cloudtrail
+
+
+- 5 trails per account
+- read and write operations
+- data and management events
+- data events: GET/PUT S3 Object, execute Lambda function
+- Writes to S3
+- Every hour can write digest files to S3 bucket with digest of S3 log object and previous S3 log object
+
+
+```
+aws cloudtrail create-trail --name Trail1 --s3-bucket-name my-bucket --is-multi-region-trail
+
+aws cloudtrail start-logging --name Trail1
+
+aws cloudtrail put-event-selectors --trail-name TrailName --event-selectors '[{"ReadWriteType": "All","IncludeManagementEvents": true,"DataResources": [{"Type":"AWS::S3::Object", "Values": ["arn:aws:s3:::mybucket/prefix","arn:aws:s3:::mybucket2/prefix2"]},{"Type": "AWS::Lambda::Function","Values": ["arn:aws:lambda:us-west-2:999999999999:function:hello-world-python-function"]}]}]'
+
+aws cloudtrail list-public-keys --start-time 2016-01-01T20:30:00.000Z
+aws cloudtrail validate-logs --trail-arn arn:aws:cloudtrail:us-east-1:123456789012:trail/Trail1 --start-time 20160129T19:00:00Z
+```
+
+
+
 ## AWS Trusted Advisor
 
 
 - security groups for unrestricted port access 0.0.0.0/0
 - root account for MFA enabled
 - Service limits - Usage more than 80\% of service limit
+
+
+## AWS Macie
+
+Uses ML to scan S3 obejcts for sensitive data:
+
+- Personally Identifiable Information (PII) - for GDPR.
+- Intellectual Property (IP)
+
 
 
