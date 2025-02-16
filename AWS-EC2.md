@@ -7,11 +7,6 @@ Account -> Region -> VPC -> subnet -> Instance
 Scope of VPC is region, default number of VPCs per region is 5.
 The default number of subnets per VPC is 200. 
 
-
-
-
-
-
 - CIDR (Primary, Secondaries), default route table, default security group
 - Internet Gateway
 - Network Load Balancer
@@ -36,11 +31,16 @@ The default number of subnets per VPC is 200.
 - Elastic Network Adapter (ENA) - per instance type, 20 Gbps, enable per instance (enaSupport), hardware to route packets to specific vCPU
 
 
--
-VPC has a default tenancy -
-Dedicated tenancy ensures all EC2 instances that are launched in a VPC run on hardware that's dedicated to a single customer. 
-Might be a compliance requirement.
+- VPC has a default tenancy - Dedicated tenancy ensures all EC2 instances that are launched in a VPC run on hardware that's dedicated to a single customer. Might be a compliance requirement.
 
+
+
+## Subnets
+
+
+- Public subnet - a subnet with defaul route pointing to Internet Gateway
+- A subnet is a collection of EC2 instances
+- 200 subnets per VPC.
 
 
 ## VPC Endpoint
@@ -676,17 +676,13 @@ aws dlm create-default-role
 increase / change the volume size or adjust the performance of your EBS volumes. 
 If instance supports Elastic Volumes works without detaching the volume or restarting the instance. 
 
-### Fast snapshot restore}
+### Fast snapshot restore
 
 When you enable fast snapshot restore for a snapshot, it takes 60 minutes per TiB to optimize the snapshot
 
 
 
-### Input Ouput Operations per Second (IOPS)}
-
-
-
-
+### Input Ouput Operations per Second (IOPS)
 
 - For new volumes no pre-warming is required (max performance available immediately)
 - For volumes restored from snapshot - blocks must be pulled from S3 so initialization is required for max performance
@@ -694,4 +690,75 @@ When you enable fast snapshot restore for a snapshot, it takes 60 minutes per Ti
 - Snapshots occur asynchronously
 - Point-in-time snapshot created immediately but status of snapshot pending until completion (hours for initial snapshots or with lots of changes)
 - application consistent snapshot - flush caches to disk and stop all I/O
+
+
+## Elastic Load balancer (ELB)
+
+
+
+Without cross-zone load balancing
+Scope of an LB is a single subject and so specific to a single AZ, to attach to multiple subnets across multuple AZs:
+does not distribute traffic across regions
+
+
+
+-
+Attach at least security group to LB and make sure it allows connections between LB and associated backend instances.
+-
+If attached to ASG then configure ASG to use ELB target group health checks
+-
+LB will stop sending to a target if the health check fails but will not terminate the target (that can be done by ASG).
+-
+Headers
+
+X-Forwarded-For request header to help back end servers identify the IP address of a client when you use an HTTP or HTTPS load balancer.
+
+X-Forwarded-Proto request header to help back end servers identify the protocol (HTTP/S) that a client used to connect to the server
+
+X-Forwarded-Port request header to help back end servers identify the port that an HTTP or HTTPS load balancer uses to connect to the client.
+
+
+
+
+
+```
+aws elbv2 set-subnets --load-balancer-arn arn:aws:elasticloadbalancing:us-west-2:123456789012:loadbalancer/app/my-load-balancer/50dc6c495c0c9188 --subnets subnet-8360a9e7 subnet-b7d581c0
+```
+
+### Controller service
+
+ELB consists of two components: the load balancers and the controller service. 
+
+The load balancers monitor the traffic and handle requests that come in through the Internet. 
+
+The controller service monitors the load balancers, adding and removing load balancers as needed and verifying that the load balancers are functioning properly.
+
+### SSL
+
+SSL termination on LB
+
+SSL certificate will be installed at ELB and the listener port should be changed from 80 to 443 to allow the traffic to reach EC2
+
+
+### Application Load balancer (ELB)}
+
+Server Name Indication (SNI) automatically enabled when you associate more than one TLS certificate
+
+
+### Network Load balancer (NLB)
+
+
+
+### NAT Gateway
+
+One per AZ (redundency provided within AZ)
+No autoscaling
+In public subnet
+A managed service not an instance, so no security group
+
+## Subnet monitoring
+
+- VPC Flow Logs - IP headers
+- VPC Mirroring - IP headers and entire payload
+- AWS Inspector
 
