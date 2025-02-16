@@ -101,6 +101,12 @@ aws cloudtrail validate-logs --trail-arn arn:aws:cloudtrail:us-east-1:1234567890
 ```
 
 
+### Global CloudTrail
+
+For most services, events are sent to the region where the action happened. 
+
+For global services such as IAM, AWS STS, and Amazon CloudFront, events are delivered to any trail that has the Include global services option enabled.
+
 
 ## AWS Trusted Advisor
 
