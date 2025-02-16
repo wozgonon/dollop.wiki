@@ -94,3 +94,36 @@ Posix compliant
 
 
 
+## Cloudfront
+
+
+```
+aws cloudfront create-distribution \
+    --origin-domain-name awsexamplebucket.s3.amazonaws.com \
+    --default-root-object index.html
+
+ws cloudfront update-cloud-front-origin-access-identity \
+    --id E74FTE3AEXAMPLE \
+    --if-match E2QWRUHEXAMPLE \
+    --cloud-front-origin-access-identity-config \
+        CallerReference=cli-example,Comment="Example OAI Updated"
+
+aws cloudfront sign \
+    --url https://d111111abcdef8.cloudfront.net/private-content/private-file.html \
+    --key-pair-id APKAEIBAERJR2EXAMPLE \
+    --private-key file://cf-signer-priv-key.pem \
+    --date-less-than 2020-01-01
+```
+
+
+### Field level encryption
+
+Field-Level Encryption security of sensitive data, such as credit card numbers or personally identifiable information (PII) like social security numbers.
+
+further encrypts sensitive data in an HTTPS form using field-specific encryption keys (which you supply) before a POST request is forwarded to your origin. 
+
+so sensitive data can only be decrypted and viewed by certain components or services in your application stack.
+
+All these web applications use SSL/TLS encryption between the end user and CloudFront, and between CloudFront and your origin.
+
+
