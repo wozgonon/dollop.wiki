@@ -1,5 +1,5 @@
 
-# AWS IAM ‐ Identity and Access Management
+## AWS IAM ‐ Identity and Access Management
 
 A Global service, the same AWS accounts, users, groups and roles can be used in all regions
 
@@ -58,7 +58,7 @@ RSA key pair can be created and uploaded that can be used in all regions
 
 
 
-# AWS Simple Token Service (STS)
+## AWS Simple Token Service (STS)
 
 use SAML Identity Providers in order to integrate IAM between AWS and on premise LDAP or federated SSO implementation.
 
