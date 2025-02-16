@@ -116,6 +116,37 @@ For global services such as IAM, AWS STS, and Amazon CloudFront, events are deli
 - Service limits - Usage more than 80\% of service limit
 
 
+## AWS Inspector
+
+- Network
+- Host - requires agent running
+- AD Connector - proxy service that connects to on premises Microsoft Active Directory 
+
+
+Rules packages
+
+- Host assessments
+
+
+- [CVSS Critical Vulnerability Scoring System]
+
+- [Common Vulnerabilities and Exposures (CVE)]  https://cve.mitre.org/
+- [Center for Internet Security (CIS) Benchmarks] https://benchmarks.cisecurity.org/
+- [Security Best Practices for Amazon Inspector] Linux only not on windows.  
+Disable Root Login over SSH, Support SSH Version 2 Only;
+Disable Password Authentication Over SSH;
+Configure Password Maximum Age, Minimum Length, Complexity;
+Enable ASLR (Address Space Layout Randomization );
+Enable DEP (Data Execution Prevention (DEP));
+Configure Permissions for System Directories
+
+
+- Network assessment
+
+- [Network Reachability]  analyze network configurations to find security vulnerabilities in EC2 instances, Amazon Inspector agent not required
+
+
+
 ## AWS Macie
 
 Uses ML to scan S3 obejcts for sensitive data:
