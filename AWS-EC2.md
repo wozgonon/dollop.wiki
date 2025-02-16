@@ -221,13 +221,10 @@ SetInstanceHealth API changes an instance's state to UNHEALTHY resulting in a te
  SuspendProcesses API and ResumeProcesses API to suspend and resume automatic health checks.
 
 
-- 
-Route53 can be connected directly to Auto scaling group or to indivudual instances and use Route53 HealthCheck.
+- Route53 can be connected directly to Auto scaling group or to indivudual instances and use Route53 HealthCheck.
 If not connected to an ELB, then have to have a lambda that updates the Route53 Hosted Zone Resource Records on Auto-Scaling.
-- 
-After an instance has been marked unhealthy because of an Amazon EC2 or Elastic Load Balancing health check, it is almost immediately scheduled for replacement.
-- 
-Health Check Grace Period - Auto Scaling waits until the health check grace period ends before checking the health status of the instance
+- After an instance has been marked unhealthy because of an Amazon EC2 or Elastic Load Balancing health check, it is almost immediately scheduled for replacement.
+- Health Check Grace Period - Auto Scaling waits until the health check grace period ends before checking the health status of the instance
 
 
 
@@ -236,20 +233,18 @@ Health Check Grace Period - Auto Scaling waits until the health check grace peri
 
 Add lifecycle hooks to your Auto Scaling group:
 
-- 
-gives greater control over how instances launch and terminate,
+- gives greater control over how instances launch and terminate,
 to perform custom actions by pausing instances as an Auto Scaling group launches or terminates  
-- 
-scale-out events launching instances 
+- scale-out events launching instances 
 
 To perform an action on scale-out:
+
 ```
 aws autoscaling put-lifecycle-hook --lifecycle-hook-name my-hook --auto-scaling-group-name my-asg \
   --lifecycle-transition autoscaling:EC2_INSTANCE_LAUNCHING
 ```
 
-- 
-scale-in events by terminating instances.
+- scale-in events by terminating instances.
 
 To perform an action on scale-in:
 ```
@@ -257,8 +252,7 @@ aws autoscaling put-lifecycle-hook --lifecycle-hook-name my-hook --auto-scaling-
   --lifecycle-transition autoscaling:EC2_INSTANCE_TERMINATING
 ```
 
-- 
-puts instances into a wait state (Pending:Wait or Terminating:Wait).  instance pauses.
+- puts instances into a wait state (Pending:Wait or Terminating:Wait).  instance pauses.
 
 While instance is paused, it remains in a wait state (finite period, until to 3600 seconds) until you complete the lifecycle action using the complete-lifecycle-action command or the CompleteLifecycleAction 
 
@@ -271,22 +265,18 @@ aws autoscaling complete-lifecycle-action --lifecycle-action-result CONTINUE \
 ```
 
 
-- 
-perform a custom action using one or more of the following options:
+- perform a custom action using one or more of the following options:
 
--
-CloudWatch Events target to invoke a Lambda function when a lifecycle action occurs;
+- CloudWatch Events target to invoke a Lambda function when a lifecycle action occurs;
 
 Define a CloudWatch Events target to invoke a Lambda function when a lifecycle action occurs.
 
  The Lambda function is invoked when Amazon EC2 Auto Scaling submits an event for a lifecycle action to CloudWatch Events. 
 
 contains information about the instance that is launching or terminating
-
  and a token that you can use to control the lifecycle action.
 
--
-a notification target for the lifecycle hook;
+- a notification target for the lifecycle hook;
 
 To add SNS topic as a notification target, add an SNS topic and role:
 ```
@@ -296,14 +286,12 @@ To add SNS topic as a notification target, add an SNS topic and role:
 #    "Event": "autoscaling:TEST_NOTIFICATION"
 ```
 
--
-a script that runs on the instance as the instance starts.
+- a script that runs on the instance as the instance starts.
 control the lifecycle action using the ID of the instance
 
 
 
--
-Result: either ABANDON or CONTINUE.
+- Result: either ABANDON or CONTINUE.
 
 If the instance is launching, CONTINUE indicates ASG can be put the instance into service, else 
 ABANDON indicates ASG can terminate the instance.
@@ -312,14 +300,7 @@ If terminating, both ABANDON and CONTINUE allow the instance to terminate.
 ABANDON stops any remaining actions, such as other lifecycle hooks,
 CONTINUE allows any other lifecycle hooks to complete.
 
-- 
-health check grace period does not start until the lifecycle hook actions complete and the instance enters the InService state.
-
-
-
-
-
-
+- health check grace period does not start until the lifecycle hook actions complete and the instance enters the InService state.
 
 
 ## VPC to VPC routing
@@ -360,12 +341,8 @@ curl get http://169.254.169.254/latest/meta-data
 
 - userData - to run custom script on start up
 - instance profile
-
-
 - AMI - Amazon Machine Image - can work for all instance types OS Linux, Windows etc.   
-
 - Instance Type
-
 - System status check - underlying hardware failure - Cloudwatch alarm - recover action (Recovered instance is identical, same instance ID, private IP, EIP, all meta-data)
 - Instance status check
 
@@ -437,46 +414,30 @@ billed per second with one minute minimum
 
 Impact of terminating an EC2 instance:
 
--
-Instance store volume will be lost.
--
-By default (unless explicity disabled) EBS backed volume with be deleted.
+- Instance store volume will be lost.
+- By default (unless explicity disabled) EBS backed volume with be deleted.
 - EIP is disassociated from instance
 
 
 Impact of stop/start an EC2 instance:
 
--
-Mostly move the instance to a new host computer, may stay on the same host computer if there are no problems with it.
--
-Instance store backed instances can only be Running or Deleted, they cannot be stopped.
+- Mostly move the instance to a new host computer, may stay on the same host computer if there are no problems with it.
+- Instance store backed instances can only be Running or Deleted, they cannot be stopped.
 EBS-backed instances -
 those launched with EBS-based AMI where the root device data is stored on an attached EBS volume as an EBS boot partition.
--
-Operating system shutdown commands always terminate an instance store-backed instance.
--
-New Public IP (to avoid this attach a EIP)
--
-virtual machine that was provisioned will be permanently taken away
--
-No longer billed for instance usage
--
- attached bootable EBS volume will not be deleted
--
-Same AWS-id 
--
-Retains its private IPv4 address, so an EIP address associated with the private IPv4 address or ENI is still associated with your instance. 
--
-Retains any IPv6 address.
--
-New DNS name?
--
-EBS backed instances start faster than instance store backed instances
+- Operating system shutdown commands always terminate an instance store-backed instance.
+- New Public IP (to avoid this attach a EIP)
+- virtual machine that was provisioned will be permanently taken away
+- No longer billed for instance usage
+- attached bootable EBS volume will not be deleted
+- Same AWS-id 
+- Retains its private IPv4 address, so an EIP address associated with the private IPv4 address or ENI is still associated with your instance. 
+- Retains any IPv6 address.
+- New DNS name?
+- EBS backed instances start faster than instance store backed instances
 So theoretically a restarting a stopped instance should be fast.
-- 
-Instance store data is erased
-- 
-RAM is erased
+-  Instance store data is erased
+- RAM is erased
 
 
 
@@ -487,20 +448,14 @@ TODO
 
 Impact of rebooting an instance:
 
--
-Reboot does not impact billing which starts when on instantiating an image and stops on termination.
--
-An instance reboot is equivalent to an operating system reboot.
--
-Mostly,  a few minutes to reboot an instance.
--
-Remains on the same physical host, so keeps its public DNS name (IPv4), private IPv4 address, IPv6 address (if applicable)
--
-Loses any public IP address (to avoid this attach a EIP)
--
-any data on its instance store volumes (hard disk looks the same)
--
-Use Amazon EC2 to reboot rather than OS reboot command, performs a hard reboot if the instance does not cleanly shut down within four minutes.
+- Reboot does not impact billing which starts when on instantiating an image and stops on termination.
+- An instance reboot is equivalent to an operating system reboot.
+- Mostly,  a few minutes to reboot an instance.
+- Remains on the same physical host, so keeps its public DNS name (IPv4), private IPv4 address, IPv6 address (if applicable)
+- Loses any public IP address (to avoid this attach a EIP)
+- any data on its instance store volumes (hard disk looks the same)
+- Use Amazon EC2 to reboot rather than OS reboot command, performs a hard reboot if the instance does not cleanly shut down within four minutes.
+
 ```
 aws ec2 reboot-instances --instance-ids i-abcdefg1234567890
 ```
@@ -585,12 +540,9 @@ VMWare?
 Hardware and software that eliminate virtualization overhead
 
 
--
- Nitro hypervisor - lightweight that manages memory and CPU allocation and indistinguishable from bare metal for most workloads.
--
-Nitro card Local NVMe storage volumes, Networking hardware support, Management, Monitoring, Security
--
-Nitro security chip, integrated into the motherboard
+- Nitro hypervisor - lightweight that manages memory and CPU allocation and indistinguishable from bare metal for most workloads.
+- Nitro card Local NVMe storage volumes, Networking hardware support, Management, Monitoring, Security
+- Nitro security chip, integrated into the motherboard
 
 
 
@@ -636,51 +588,28 @@ Automated back for EBS volumes to EBS Snapshots on S3.
 Snapshot lifecycle policy - based on tags, define backup and retention schedules - no need to write custom scripts.
 
 
-- 
-Protect data by enforcing a regular backup schedule.
-- 
-Retain backups for auditors or compliance.
-- 
-Delete old backups.
+- Protect data by enforcing a regular backup schedule.
+- Retain backups for auditors or compliance.
+- Delete old backups.
 
 
 
-- 
-Snapshots - primary means to back up data from EBS volumes - saves space by storing deltas.
-- 
-Target Resource Tags
-- 
-Snapshot Tags - these tags are applied by DLM to snapshots: aws:dlm:lifecycle-policy-id, aws:dlm:lifecycle-schedule-name
-- 
-Lifecycle Policies:
+- Snapshots - primary means to back up data from EBS volumes - saves space by storing deltas.
+- Target Resource Tags
+- Snapshot Tags - these tags are applied by DLM to snapshots: aws:dlm:lifecycle-policy-id, aws:dlm:lifecycle-schedule-name
+- Lifecycle Policies:
 
-- 
-Resource type - VOLUME (for one EBS volume) or INSTANCE (for all volumes of an EC2 instance, a multi-volume snapshots).
-- 
-Target tags - associated with an EBS volume or an EC2 instance
-- 
-Retention - either the total count or age of snapshots.
-
-- 
-Schedule name–A name for the schedule.
-
-- 
-Run policy every n Hours–The number of hours between policy runs. The supported values are 2, 3, 4, 6, 8, 12, and 24.
-
-- 
-Starting at hh:mm UTC–The time at which the policy runs are scheduled to start. The first policy run starts within an hour after the scheduled time.
-
-- 
-Activation status - enable or not.  If disabled old snapshots are not removed even if retention period set
-
--
-first snapshot is created by a policy within one hour after the specified start time.
+- Resource type - VOLUME (for one EBS volume) or INSTANCE (for all volumes of an EC2 instance, a multi-volume snapshots).
+- Target tags - associated with an EBS volume or an EC2 instance
+- Retention - either the total count or age of snapshots.
+- Schedule name–A name for the schedule.
+- Run policy every n Hours–The number of hours between policy runs. The supported values are 2, 3, 4, 6, 8, 12, and 24.
+- Starting at hh:mm UTC–The time at which the policy runs are scheduled to start. The first policy run starts within an hour after the scheduled time.
+- Activation status - enable or not.  If disabled old snapshots are not removed even if retention period set
+- first snapshot is created by a policy within one hour after the specified start time.
 
 
 100 lifecycle policies per Region, 45 tags per resource or one schedule per lifecycle policy.
-
-
-
 
 ```
 aws dlm create-default-role
@@ -717,20 +646,16 @@ does not distribute traffic across regions
 
 
 
+- Attach at least security group to LB and make sure it allows connections between LB and associated backend instances.
+- If attached to ASG then configure ASG to use ELB target group health checks
+- LB will stop sending to a target if the health check fails but will not terminate the target (that can be done by ASG).
 -
-Attach at least security group to LB and make sure it allows connections between LB and associated backend instances.
--
-If attached to ASG then configure ASG to use ELB target group health checks
--
-LB will stop sending to a target if the health check fails but will not terminate the target (that can be done by ASG).
--
+
 Headers
 
-X-Forwarded-For request header to help back end servers identify the IP address of a client when you use an HTTP or HTTPS load balancer.
-
-X-Forwarded-Proto request header to help back end servers identify the protocol (HTTP/S) that a client used to connect to the server
-
-X-Forwarded-Port request header to help back end servers identify the port that an HTTP or HTTPS load balancer uses to connect to the client.
+- X-Forwarded-For request header to help back end servers identify the IP address of a client when you use an HTTP or HTTPS load balancer.
+- X-Forwarded-Proto request header to help back end servers identify the protocol (HTTP/S) that a client used to connect to the server
+- X-Forwarded-Port request header to help back end servers identify the port that an HTTP or HTTPS load balancer uses to connect to the client.
 
 
 
